@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Does a solar project pay? A financial assessment, explained</title>
+  <meta name="description" content="An interactive walk-through of how to assess the finances of a commercial rooftop solar project: payback, NPV, IRR and LCOE, with illustrative South African figures.">
+  <meta property="og:title" content="Does a solar project pay? A financial assessment, explained">
+  <meta property="og:description" content="Payback, NPV, IRR and LCOE for a 500 kWp rooftop solar system, with an interactive chart you can play with.">
+  <meta property="og:type" content="article">
+  <style>
+    :root {
+      color-scheme: light;
+      --surface-0: #f7f7f5;
+      --surface-1: #ffffff;
+      --border: #e3e3df;
+      --grid: #ececea;
+      --text-primary: #191919;
+      --text-secondary: #5f5f5f;
+      --series-1: #257de0;   /* annual net cash flow */
+      --series-2: #f47230;   /* cumulative cash flow */
+      --accent: #257de0;
+      --note-bg: #fff6e5;
+      --note-border: #f2a600;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --surface-0: #111111;
+        --surface-1: #191919;
+        --border: #2e2e2e;
+        --grid: #2a2a2a;
+        --text-primary: #efefef;
+        --text-secondary: #9c9c9c;
+        --series-1: #338ced;
+        --series-2: #e76624;
+        --accent: #6aaaf2;
+        --note-bg: #2a2110;
+        --note-border: #d28e05;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--surface-0);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .back { font-size: 0.9rem; text-decoration: none; }
+    header h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; margin: 1rem 0 0.5rem; }
+    .lede { font-size: 1.15rem; color: var(--text-secondary); margin: 0 0 1.25rem; }
+    .note {
+      background: var(--note-bg);
+      border-left: 4px solid var(--note-border);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    h2 { margin-top: 2.5rem; font-size: 1.45rem; }
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .kpi { border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.9rem; }
+    .kpi .label { font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 0.8rem; color: var(--text-secondary); }
+    .chart-title { font-weight: 600; margin: 0.5rem 0 0.25rem; }
+    .legend { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
+    .legend span::before {
+      content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+      margin-right: 6px; vertical-align: -1px; background: var(--swatch);
+    }
+    .legend .line::before { height: 3px; vertical-align: 3px; border-radius: 2px; }
+    .chart-box { position: relative; height: 380px; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.9rem 1.5rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .controls label { display: block; font-size: 0.9rem; }
+    .controls .row { display: flex; justify-content: space-between; gap: 0.5rem; }
+    .controls output { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .controls input[type=range] { width: 100%; accent-color: var(--accent); }
+    .controls-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 1rem; }
+    button {
+      font: inherit; font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); cursor: pointer;
+    }
+    details { margin-top: 1rem; }
+    summary { cursor: pointer; color: var(--accent); }
+    table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; margin-top: 0.5rem; }
+    th, td { padding: 0.3rem 0.5rem; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; }
+    .table-scroll { max-height: 360px; overflow: auto; }
+    .assumptions td:last-child { text-align: left; color: var(--text-secondary); }
+    dl.terms dt { font-weight: 650; margin-top: 1rem; }
+    dl.terms dd { margin: 0.2rem 0 0; }
+    footer { margin-top: 3rem; font-size: 0.85rem; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../">&larr; Home</a>
+
+    <header>
+      <h1>Does a solar project pay? A financial assessment, explained</h1>
+      <p class="lede">Installing solar is a capital decision like any other: you spend money today to save money for the next 25 years. Here is how to tell whether that trade is a good one, using a typical commercial rooftop system in South Africa.</p>
+      <p class="note"><strong>Illustrative figures only.</strong> The numbers on this page are sample assumptions chosen to show the method. They are not a quote, a forecast or investment advice. Move the sliders to test your own assumptions.</p>
+    </header>
+
+    <h2>The project in one picture</h2>
+    <p>The example is a <strong>500 kWp rooftop system</strong> on a business that uses all the electricity it generates during the day. Every kilowatt-hour from the panels is one less kilowatt-hour bought from the grid, so the &ldquo;income&rdquo; is avoided electricity cost.</p>
+
+    <section class="card" aria-labelledby="chart-heading">
+      <div class="kpis" id="kpis">
+        <div class="kpi"><div class="label">Simple payback</div><div class="value" id="k-payback">&ndash;</div><div class="sub">years until cumulative cash turns positive</div></div>
+        <div class="kpi"><div class="label">NPV</div><div class="value" id="k-npv">&ndash;</div><div class="sub" id="k-npv-sub">at the discount rate</div></div>
+        <div class="kpi"><div class="label">IRR</div><div class="value" id="k-irr">&ndash;</div><div class="sub">project return, before tax</div></div>
+        <div class="kpi"><div class="label">LCOE</div><div class="value" id="k-lcoe">&ndash;</div><div class="sub" id="k-lcoe-sub">cost per kWh over the lifetime</div></div>
+      </div>
+
+      <p class="chart-title" id="chart-heading">Annual and cumulative cash flow over 25 years (ZAR, nominal)</p>
+      <div class="legend" aria-hidden="true">
+        <span style="--swatch: var(--series-1)">Net cash flow in the year</span>
+        <span class="line" style="--swatch: var(--series-2)">Cumulative cash position</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="cashflow" role="img" aria-label="Bar and line chart of annual and cumulative cash flow. The full figures are in the table below the chart."></canvas>
+      </div>
+
+      <div class="controls-head">
+        <strong>Try your own assumptions</strong>
+        <button type="button" id="reset">Reset to sample values</button>
+      </div>
+      <div class="controls" id="controls"></div>
+
+      <details>
+        <summary>Show the year-by-year table</summary>
+        <div class="table-scroll">
+          <table id="cf-table">
+            <thead><tr><th>Year</th><th>Energy (MWh)</th><th>Savings</th><th>Investment and running costs</th><th>Net cash flow</th><th>Cumulative</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <h2>How to read the chart</h2>
+    <p>The blue bar in <strong>year 0</strong> is the up-front investment: a large negative number. Every bar after that is the saving on the electricity bill, minus the cost of keeping the system running. The orange line adds them up. Where it crosses zero, the project has paid for itself; that is the <strong>payback year</strong>, marked with a dashed line.</p>
+    <p>Notice two things. First, the bars <em>grow</em> over time even though the panels slowly produce less. That is because grid tariffs have historically risen faster than inflation, so each saved kilowatt-hour is worth more each year. Second, there is a dip in the bars at <strong>year 12</strong> (hover over it or open the table): that is when the inverters, which have a shorter life than the panels, are replaced.</p>
+
+    <h2>The four numbers that matter</h2>
+    <dl class="terms">
+      <dt>Simple payback</dt>
+      <dd>How many years until the money saved equals the money spent. Easy to explain to a board, but it ignores everything that happens after payback and treats a rand next year the same as a rand today.</dd>
+
+      <dt>Net present value (NPV)</dt>
+      <dd>All future cash flows, discounted back to today&rsquo;s money at your cost of capital, minus the investment. If NPV is positive, the project earns more than the return you require, and it adds that much value in today&rsquo;s rand. This is the number finance teams trust most.</dd>
+
+      <dt>Internal rate of return (IRR)</dt>
+      <dd>The discount rate at which NPV would be exactly zero. Think of it as the project&rsquo;s effective annual interest rate. Compare it to your hurdle rate or the interest on a loan to fund it: if the IRR is higher, the project clears the bar.</dd>
+
+      <dt>Levelised cost of electricity (LCOE)</dt>
+      <dd>The lifetime cost of the system, in today&rsquo;s money, divided by the lifetime energy it produces, also discounted. It answers a simple question: &ldquo;What am I really paying per kWh for solar?&rdquo; If that is well below what you pay the utility or municipality, solar is the cheaper source.</dd>
+    </dl>
+
+    <h2>What moves the result most</h2>
+    <p>Play with the sliders and you will see that three assumptions dominate:</p>
+    <ol>
+      <li><strong>The tariff you avoid and how fast it rises.</strong> Solar replaces the most expensive part of your bill. A higher tariff, or faster escalation, shortens payback sharply.</li>
+      <li><strong>How much of the energy you actually use.</strong> This example assumes all of it is used on site. Energy exported to the grid is usually credited at a much lower rate, if at all, so oversizing a system hurts the numbers.</li>
+      <li><strong>The cost of capital.</strong> At a higher discount rate, future savings are worth less today, so NPV falls even though payback does not change.</li>
+    </ol>
+    <p>Things this simple model leaves out, which a real assessment should include: tax allowances on renewable energy assets, financing structure (loan, lease or power purchase agreement), demand charges and time-of-use tariffs, battery storage, and the value of resilience during load shedding.</p>
+
+    <h2>Sample assumptions</h2>
+    <table class="assumptions">
+      <tbody id="assumption-table"></tbody>
+    </table>
+
+    <footer>
+      <p>Method: annual cash flows over 25 years, nominal rand, before tax. NPV and LCOE use the same discount rate. Chart drawn with <a href="https://www.chartjs.org/">Chart.js</a> (MIT licence). All figures are illustrative.</p>
+      <p><a href="../">&larr; Back to home</a></p>
+    </footer>
+  </div>
+
+  <script src="vendor/chart.umd.js"></script>
+  <script>
+  (function () {
+    const YEARS = 25;
+
+    // Illustrative sample assumptions (South Africa, commercial rooftop).
+    const PARAMS = [
+      { id: "size",      label: "System size",                  unit: "kWp",        min: 50,   max: 2000,  step: 50,   value: 500,   fmt: v => fmtInt(v) + " kWp",       note: "Panel capacity installed" },
+      { id: "capex",     label: "Installed cost",               unit: "R/kWp",      min: 7000, max: 18000, step: 250,  value: 12500, fmt: v => "R " + fmtInt(v) + "/kWp", note: "Turnkey price incl. panels, inverters, mounting and installation" },
+      { id: "yield",     label: "Specific yield",               unit: "kWh/kWp/yr", min: 1200, max: 2000,  step: 25,   value: 1600,  fmt: v => fmtInt(v) + " kWh/kWp",   note: "Annual output per kWp; typical for inland South Africa" },
+      { id: "tariff",    label: "Avoided tariff (year 1)",      unit: "R/kWh",      min: 1.0,  max: 4.0,   step: 0.05, value: 1.70,  fmt: v => "R " + v.toFixed(2) + "/kWh", note: "Blended daytime energy charge replaced by solar" },
+      { id: "esc",       label: "Tariff escalation",            unit: "%/yr",       min: 0,    max: 15,    step: 0.5,  value: 8,     fmt: v => v.toFixed(1) + "% a year", note: "Average annual tariff increase" },
+      { id: "om",        label: "Operations & maintenance",     unit: "R/kWp/yr",   min: 50,   max: 400,   step: 10,   value: 150,   fmt: v => "R " + fmtInt(v) + "/kWp a year", note: "Cleaning, monitoring, insurance; rises 6% a year" },
+      { id: "discount",  label: "Discount rate",                unit: "%",          min: 6,    max: 20,    step: 0.5,  value: 12,    fmt: v => v.toFixed(1) + "%",        note: "Required return / cost of capital, nominal" },
+      { id: "degr",      label: "Panel degradation",            unit: "%/yr",       min: 0,    max: 1.5,   step: 0.1,  value: 0.5,   fmt: v => v.toFixed(1) + "% a year", note: "Annual loss of output as panels age" }
+    ];
+    const FIXED = {
+      omEsc: 0.06,          // O&M cost escalation
+      inverterYear: 12,     // inverter replacement
+      inverterCost: 1000    // R/kWp, in year-0 money
+    };
+
+    const state = {};
+    PARAMS.forEach(p => state[p.id] = p.value);
+
+    function fmtInt(v) { return Math.round(v).toLocaleString("en-ZA"); }
+    function fmtRand(v) {
+      const a = Math.abs(v), s = v < 0 ? "−" : "";
+      if (a >= 1e6) return s + "R " + (a / 1e6).toFixed(2) + " m";
+      if (a >= 1e3) return s + "R " + Math.round(a / 1e3).toLocaleString("en-ZA") + " k";
+      return s + "R " + Math.round(a);
+    }
+    function fmtRandFull(v) {
+      return (v < 0 ? "−R " : "R ") + Math.round(Math.abs(v)).toLocaleString("en-ZA");
+    }
+
+    function model(s) {
+      const capex = s.size * s.capex;
+      const rows = [{ year: 0, energy: 0, savings: 0, costs: capex, net: -capex }];
+      for (let y = 1; y <= YEARS; y++) {
+        const energy = s.size * s.yield * Math.pow(1 - s.degr / 100, y - 1);        // kWh
+        const tariff = s.tariff * Math.pow(1 + s.esc / 100, y - 1);                  // R/kWh
+        const savings = energy * tariff;
+        let costs = s.size * s.om * Math.pow(1 + FIXED.omEsc, y - 1);
+        if (y === FIXED.inverterYear) costs += s.size * FIXED.inverterCost * Math.pow(1 + FIXED.omEsc, y - 1);
+        rows.push({ year: y, energy, savings, costs, net: savings - costs });
+      }
+      let cum = 0;
+      rows.forEach(r => { cum += r.net; r.cum = cum; });
+
+      const r = s.discount / 100;
+      const npv = rows.reduce((acc, row) => acc + row.net / Math.pow(1 + r, row.year), 0);
+
+      // Payback with linear interpolation inside the crossing year.
+      let payback = null;
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i].cum >= 0 && rows[i - 1].cum < 0) {
+          payback = (i - 1) + (-rows[i - 1].cum) / rows[i].net;
+          break;
+        }
+      }
+
+      // IRR by bisection.
+      const npvAt = rate => rows.reduce((acc, row) => acc + row.net / Math.pow(1 + rate, row.year), 0);
+      let irr = null, lo = -0.99, hi = 5;
+      if (npvAt(lo) > 0 && npvAt(hi) < 0) {
+        for (let i = 0; i < 200; i++) {
+          const mid = (lo + hi) / 2;
+          if (npvAt(mid) > 0) lo = mid; else hi = mid;
+        }
+        irr = (lo + hi) / 2;
+      }
+
+      // LCOE = PV(all costs) / PV(energy).
+      let pvCost = capex, pvEnergy = 0;
+      rows.slice(1).forEach(row => {
+        pvCost += row.costs / Math.pow(1 + r, row.year);
+        pvEnergy += row.energy / Math.pow(1 + r, row.year);
+      });
+      const lcoe = pvCost / pvEnergy;
+
+      return { rows, capex, npv, irr, payback, lcoe };
+    }
+
+    // Build controls.
+    const controls = document.getElementById("controls");
+    PARAMS.forEach(p => {
+      const wrap = document.createElement("div");
+      wrap.innerHTML =
+        '<label for="in-' + p.id + '"><span class="row"><span>' + p.label + '</span><output id="out-' + p.id + '"></output></span></label>' +
+        '<input type="range" id="in-' + p.id + '" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" value="' + p.value + '">';
+      controls.appendChild(wrap);
+      const input = wrap.querySelector("input");
+      input.addEventListener("input", () => { state[p.id] = parseFloat(input.value); update(); });
+    });
+    document.getElementById("reset").addEventListener("click", () => {
+      PARAMS.forEach(p => { state[p.id] = p.value; document.getElementById("in-" + p.id).value = p.value; });
+      update();
+    });
+
+    // Assumptions table.
+    const at = document.getElementById("assumption-table");
+    const fixedRows = [
+      ["Project life", "25 years", "Typical panel warranty period"],
+      ["O&M cost escalation", "6% a year", "Roughly in line with inflation"],
+      ["Inverter replacement", "R 1,000/kWp in year 12", "Inverters usually last 10 to 15 years"],
+      ["Share of energy used on site", "100%", "No export; all output offsets grid purchases"],
+      ["Tax and financing", "Not included", "Project is assessed before tax, funded with equity"]
+    ];
+    PARAMS.forEach(p => at.insertAdjacentHTML("beforeend", "<tr><td>" + p.label + "</td><td>" + p.fmt(p.value) + "</td><td>" + p.note + "</td></tr>"));
+    fixedRows.forEach(r => at.insertAdjacentHTML("beforeend", "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"));
+
+    // Chart.
+    const css = getComputedStyle(document.documentElement);
+    const v = name => css.getPropertyValue(name).trim();
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = v("--text-secondary");
+
+    let paybackYear = null;
+    const paybackMarker = {
+      id: "paybackMarker",
+      afterDatasetsDraw(c) {
+        if (paybackYear === null) return;
+        const x = c.scales.x, y = c.scales.y, ctx = c.ctx;
+        // Category scale: year i sits at getPixelForValue(i); interpolate between ticks.
+        const i = Math.floor(paybackYear), f = paybackYear - i;
+        const px = x.getPixelForValue(i) + f * (x.getPixelForValue(i + 1) - x.getPixelForValue(i));
+        ctx.save();
+        ctx.strokeStyle = v("--text-secondary");
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px, y.top); ctx.lineTo(px, y.bottom); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = v("--text-primary");
+        ctx.font = "600 12px " + Chart.defaults.font.family;
+        ctx.textAlign = "left";
+        ctx.fillText("Payback \u2248 year " + paybackYear.toFixed(1), px + 6, y.top + 14);
+        ctx.restore();
+      }
+    };
+
+    const chart = new Chart(document.getElementById("cashflow"), {
+      plugins: [paybackMarker],
+      data: {
+        labels: Array.from({ length: YEARS + 1 }, (_, i) => String(i)),
+        datasets: [
+          {
+            type: "line", label: "Cumulative cash position", data: [],
+            borderColor: v("--series-2"), backgroundColor: v("--series-2"),
+            borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: 0, order: 0
+          },
+          {
+            type: "bar", label: "Net cash flow in the year", data: [],
+            backgroundColor: v("--series-1"), borderRadius: 4, borderSkipped: false,
+            categoryPercentage: 0.8, barPercentage: 0.9, order: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: items => "Year " + items[0].label,
+              label: ctx => " " + ctx.dataset.label + ": " + fmtRandFull(ctx.parsed.y)
+            }
+          }
+        },
+        scales: {
+          x: { title: { display: true, text: "Year" }, grid: { display: false } },
+          y: {
+            title: { display: true, text: "Rand" },
+            grid: { color: ctx => ctx.tick.value === 0 ? v("--text-secondary") : v("--grid") },
+            ticks: { callback: val => (val < 0 ? "\u2212" : "") + "R " + Math.abs(val / 1e6).toLocaleString("en-ZA") + " m" }
+          }
+        }
+      }
+    });
+
+    function update() {
+      PARAMS.forEach(p => document.getElementById("out-" + p.id).textContent = p.fmt(state[p.id]));
+      const m = model(state);
+
+      document.getElementById("k-payback").textContent = m.payback === null ? "> 25 yrs" : m.payback.toFixed(1) + " yrs";
+      document.getElementById("k-npv").textContent = fmtRand(m.npv);
+      document.getElementById("k-npv-sub").textContent = "at a " + state.discount.toFixed(1) + "% discount rate, on " + fmtRand(m.capex) + " invested";
+      document.getElementById("k-irr").textContent = m.irr === null ? "n/a" : (m.irr * 100).toFixed(1) + "%";
+      document.getElementById("k-lcoe").textContent = "R " + m.lcoe.toFixed(2) + "/kWh";
+      document.getElementById("k-lcoe-sub").textContent = "vs R " + state.tariff.toFixed(2) + "/kWh from the grid today";
+
+      paybackYear = m.payback;
+      chart.data.datasets[0].data = m.rows.map(r => r.cum);
+      chart.data.datasets[1].data = m.rows.map(r => r.net);
+      chart.update();
+
+      const tbody = document.querySelector("#cf-table tbody");
+      tbody.innerHTML = m.rows.map(r =>
+        "<tr><td>" + r.year + "</td><td>" + (r.energy / 1000).toFixed(0) + "</td><td>" + fmtRandFull(r.savings) +
+        "</td><td>" + fmtRandFull(-r.costs) + "</td><td>" + fmtRandFull(r.net) + "</td><td>" + fmtRandFull(r.cum) + "</td></tr>"
+      ).join("");
+    }
+
+    update();
+  })();
+  </script>
+</body>
+</html>
