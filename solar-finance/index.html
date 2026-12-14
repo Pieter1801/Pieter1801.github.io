@@ -8,6 +8,7 @@
   <meta property="og:title" content="Does a solar project pay? A financial assessment, explained">
   <meta property="og:description" content="Payback, NPV, IRR and LCOE for a 500 kWp rooftop solar system, with an interactive chart you can play with.">
   <meta property="og:type" content="article">
+  <link rel="stylesheet" href="../assets/site.css">
   <style>
     :root {
       color-scheme: light;
@@ -116,7 +117,17 @@
 </head>
 <body>
   <div class="wrap">
-    <a class="back" href="../">&larr; Home</a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="brand" href="../">Energy &amp; finance notes</a>
+      <ul>
+        <li><a href="../">Home</a></li>
+        <li><a href="./" aria-current="page">Solar assessment</a></li>
+        <li><a href="tariff/">Tariff structure</a></li>
+      </ul>
+    </nav>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="../">Home</a></li><li aria-current="page">Solar assessment</li></ol>
+    </nav>
 
     <header>
       <h1>Does a solar project pay? A financial assessment, explained</h1>
@@ -183,7 +194,7 @@
     <h2>What moves the result most</h2>
     <p>Play with the sliders and you will see that three assumptions dominate:</p>
     <ol>
-      <li><strong>The tariff you avoid and how fast it rises.</strong> Solar replaces the most expensive part of your bill. A higher tariff, or faster escalation, shortens payback sharply.</li>
+      <li><strong>The tariff you avoid and how fast it rises.</strong> Solar replaces the most expensive part of your bill. A higher tariff, or faster escalation, shortens payback sharply. See <a href="tariff/">how a time-of-use tariff for a large user is structured</a>.</li>
       <li><strong>How much of the energy you actually use.</strong> This example assumes all of it is used on site. Energy exported to the grid is usually credited at a much lower rate, if at all, so oversizing a system hurts the numbers.</li>
       <li><strong>The cost of capital.</strong> At a higher discount rate, future savings are worth less today, so NPV falls even though payback does not change.</li>
     </ol>
