@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How a large user pays for electricity: the medium voltage time-of-use tariff</title>
+  <meta name="description" content="The City of Cape Town Large User Medium Voltage time-of-use tariff explained: the four parts of the bill, the 24-hour weekly Peak, Standard and Off-peak schedule, seasons, and what it means for solar.">
+  <meta property="og:title" content="How a large user pays for electricity: the medium voltage time-of-use tariff">
+  <meta property="og:description" content="The four parts of a large-user electricity bill, and a 24-hour by 7-day time-of-use schedule.">
+  <meta property="og:type" content="article">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --surface-0: #f7f7f5; --surface-1: #ffffff; --border: #e3e3df;
+      --text-primary: #191919; --text-secondary: #5f5f5f; --accent: #257de0;
+      --note-bg: #fff6e5; --note-border: #f2a600;
+      --peak: #d6453d; --standard: #f2a93b; --offpeak: #4f8fcf;
+      --cell-gap: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --surface-0: #111111; --surface-1: #191919; --border: #2e2e2e;
+        --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #6aaaf2;
+        --note-bg: #2a2110; --note-border: #d28e05;
+        --peak: #e05a52; --standard: #e0a23c; --offpeak: #4f8fcf;
+        --cell-gap: #191919;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--surface-0); color: var(--text-primary); line-height: 1.6; }
+    a { color: var(--accent); }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    header h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.2; margin: 1rem 0 0.5rem; }
+    .lede { font-size: 1.15rem; color: var(--text-secondary); margin: 0 0 1.25rem; }
+    .note { background: var(--note-bg); border-left: 4px solid var(--note-border); padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.95rem; }
+    h2 { margin-top: 2.5rem; font-size: 1.45rem; }
+    .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin: 1.25rem 0; }
+    .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+    .part { border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 0.9rem; background: var(--surface-1); }
+    .part .label { font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+    .part .value { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .part p { margin: 0.3rem 0 0; font-size: 0.9rem; color: var(--text-secondary); }
+
+    /* Schedule grid */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .seg button { font: inherit; font-size: 0.85rem; padding: 0.35rem 0.8rem; border: 0; background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    .legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--text-secondary); }
+    .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--swatch); }
+    .grid-scroll { overflow-x: auto; }
+    .schedule { display: grid; grid-template-columns: 3rem repeat(24, minmax(22px, 1fr)); gap: 2px; min-width: 640px; font-size: 0.75rem; }
+    .schedule .hdr { text-align: center; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .schedule .day { color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; }
+    .schedule .cell { height: 30px; border-radius: 3px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 0.7rem; }
+    .schedule .peak { background: var(--peak); }
+    .schedule .standard { background: var(--standard); color: #1b1b1b; }
+    .schedule .offpeak { background: var(--offpeak); }
+    .schedule .cell:focus { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+    .readout { min-height: 1.6em; margin-top: 0.6rem; font-size: 0.9rem; color: var(--text-secondary); }
+
+    table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; margin-top: 0.5rem; }
+    th, td { padding: 0.4rem 0.5rem; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; }
+    td.l, th.l { text-align: left; }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+    .muted { color: var(--text-secondary); font-size: 0.9rem; }
+    footer { margin-top: 3rem; font-size: 0.85rem; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="site-nav" aria-label="Site">
+      <a class="brand" href="../../">Energy &amp; finance notes</a>
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../">Solar assessment</a></li>
+        <li><a href="./" aria-current="page">Tariff structure</a></li>
+      </ul>
+    </nav>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="../../">Home</a></li><li><a href="../">Solar assessment</a></li><li aria-current="page">Tariff structure</li></ol>
+    </nav>
+
+    <header>
+      <h1>How a large user pays for electricity: the medium voltage time-of-use tariff</h1>
+      <p class="lede">Before you can value a solar system, you need to know what each kilowatt-hour it replaces is worth. For a large business on a medium voltage supply, that depends on the hour of the day, the day of the week and the time of year. This page explains how the tariff works, using the City of Cape Town&rsquo;s published Large User Medium Voltage Time of Use tariff as the example.</p>
+      <p class="note"><strong>Published tariff, illustrative example.</strong> Rates are the City of Cape Town&rsquo;s 2026/27 tariffs (1 July 2026 to 30 June 2027), excluding VAT, from the public budget annexure listed under Sources. The worked bill further down is for a made-up business and is not based on any real customer. Always check the current tariff book before relying on a figure.</p>
+    </header>
+
+    <h2>The four parts of the bill</h2>
+    <p>A large-user bill is not just &ldquo;kWh times a price&rdquo;. It has four separate charges, and each one responds to something different.</p>
+    <div class="parts">
+      <div class="part"><div class="label">Energy charge</div><div class="value">R1.81 to R7.56 /kWh</div><p>Every kWh you take from the grid, priced by the time-of-use period and season it falls in. Usually the biggest part of the bill.</p></div>
+      <div class="part"><div class="label">Demand charge</div><div class="value">R82.38 /kVA</div><p>Per month, on the highest half-hour demand measured in the month. One bad half-hour sets the charge for the whole month.</p></div>
+      <div class="part"><div class="label">Network capacity charge</div><div class="value">R19.15 /kVA</div><p>Per month, on the Notified Maximum Demand: the capacity you have reserved on the network, whether you use it or not.</p></div>
+      <div class="part"><div class="label">Service charge</div><div class="value">R2,610.22</div><p>A fixed amount per month per account, for metering, billing and administration.</p></div>
+    </div>
+    <p class="muted">Solar mostly reduces the <strong>energy charge</strong>. It does little for the demand charge, because the monthly peak demand often happens on a cloudy day or in the early evening, when the panels produce little.</p>
+
+    <h2>When is it Peak? The weekly schedule</h2>
+    <p>Each hour of the week falls into one of three periods. The schedule below covers all 24 hours of every day, Monday to Sunday. The hours are the same in summer and winter; only the prices change with the season. Hover over or tap a cell to see the rate.</p>
+
+    <section class="card" aria-labelledby="sched-heading">
+      <div class="toolbar">
+        <strong id="sched-heading">Time-of-use periods, every hour of the week</strong>
+        <div class="seg" role="group" aria-label="Season">
+          <button type="button" data-season="low" aria-pressed="true">Low season (Sep&ndash;May)</button>
+          <button type="button" data-season="high" aria-pressed="false">High season (Jun&ndash;Aug)</button>
+        </div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span style="--swatch: var(--peak)">P = Peak</span>
+        <span style="--swatch: var(--standard)">S = Standard</span>
+        <span style="--swatch: var(--offpeak)">O = Off-peak</span>
+      </div>
+      <div class="grid-scroll" style="margin-top:0.75rem">
+        <div class="schedule" id="schedule" role="grid" aria-label="Time-of-use period for each hour of the week"></div>
+      </div>
+      <p class="readout" id="readout" aria-live="polite">Hour labels mark the start of each hour: &ldquo;18&rdquo; means 18:00 to 19:00.</p>
+
+      <table aria-label="Hours per week in each period">
+        <thead><tr><th>Period</th><th class="l">When</th><th>Hours a week</th><th id="rate-head">Low-season rate</th></tr></thead>
+        <tbody>
+          <tr><td><span class="swatch" style="background:var(--peak)"></span>Peak</td><td class="l">Weekdays 07:00&ndash;09:00 and 18:00&ndash;21:00</td><td id="h-peak"></td><td id="r-peak"></td></tr>
+          <tr><td><span class="swatch" style="background:var(--standard)"></span>Standard</td><td class="l">Weekdays 06:00&ndash;07:00, 09:00&ndash;18:00 and 21:00&ndash;22:00; Saturdays 07:00&ndash;12:00 and 18:00&ndash;20:00; Sundays 18:00&ndash;20:00</td><td id="h-standard"></td><td id="r-standard"></td></tr>
+          <tr><td><span class="swatch" style="background:var(--offpeak)"></span>Off-peak</td><td class="l">All other times</td><td id="h-offpeak"></td><td id="r-offpeak"></td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Public holidays may be treated as a Saturday or Sunday; check the tariff book for how a specific holiday is classified.</p>
+    </section>
+
+    <h2>Two seasons, very different Peak prices</h2>
+    <p>Winter (June to August) is the &ldquo;high demand season&rdquo;, when the national system is most stretched. The Peak price more than doubles, while Off-peak does not change at all.</p>
+    <section class="card">
+      <table aria-label="Energy rates by season, 2026/27, excluding VAT">
+        <thead><tr><th>Energy rate (R/kWh, excl VAT)</th><th>Low season<br><span class="muted">Sep&ndash;May</span></th><th>High season<br><span class="muted">Jun&ndash;Aug</span></th></tr></thead>
+        <tbody>
+          <tr><td>Peak</td><td>3.5208</td><td>7.5574</td></tr>
+          <tr><td>Standard</td><td>2.2670</td><td>2.3822</td></tr>
+          <tr><td>Off-peak</td><td>1.8070</td><td>1.8070</td></tr>
+          <tr><td>Peak as a multiple of Off-peak</td><td>1.9&times;</td><td>4.2&times;</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Each rate is a regulated component plus an unregulated component of 37.06 c/kWh that is the same in every period. For example, low-season Peak is 315.02 + 37.06 = 352.08 c/kWh. Add 15% VAT for VAT-inclusive amounts.</p>
+    </section>
+
+    <h2>What the schedule means for solar</h2>
+    <ul>
+      <li><strong>Most solar output lands in Standard time.</strong> Panels produce mainly between about 08:00 and 17:00. On weekdays that is almost all Standard, so the typical value of a self-used solar kWh is close to the Standard rate, not the Peak rate.</li>
+      <li><strong>The Peak windows sit at the edges of the solar day.</strong> 07:00 to 09:00 has weak morning sun, and 18:00 to 21:00 is after sunset for most of the year. Solar alone rarely avoids much Peak energy; shifting load or adding a battery is what targets Peak.</li>
+      <li><strong>Weekends are worth less.</strong> Sunday daytime is entirely Off-peak and Saturday afternoon is too. A business that closes at weekends either uses little of its weekend solar or exports it.</li>
+      <li><strong>Exported energy earns a separate, flat credit.</strong> Under the City&rsquo;s small-scale embedded generation (SSEG) rules, a non-residential customer can be credited 96.18 c/kWh (Feed-in Tariff 1) plus a 25.00 c/kWh feed-in incentive, R1.2118/kWh in total for 2026/27, excl VAT, where the green attributes pass to the City. That is below the Standard rate, so using solar on site is generally worth more than exporting it.</li>
+    </ul>
+
+    <h2>A worked example</h2>
+    <p>Here is one month&rsquo;s bill for a <strong>made-up</strong> factory, to show how the pieces add up. Every input below is invented for illustration.</p>
+    <section class="card">
+      <div class="toolbar">
+        <strong>Illustrative monthly bill, excl VAT</strong>
+        <div class="seg" role="group" aria-label="Season for the example">
+          <button type="button" data-ex="low" aria-pressed="true">Low season</button>
+          <button type="button" data-ex="high" aria-pressed="false">High season</button>
+        </div>
+      </div>
+      <p class="muted">Assumed: 200,000 kWh a month (20% Peak, 55% Standard, 25% Off-peak), highest half-hour demand 500 kVA, Notified Maximum Demand 650 kVA.</p>
+      <table aria-label="Illustrative bill">
+        <thead><tr><th>Line</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr></thead>
+        <tbody id="ex-body"></tbody>
+        <tfoot><tr><th>Total</th><th></th><th></th><th id="ex-total"></th></tr></tfoot>
+      </table>
+      <p class="muted" id="ex-note"></p>
+    </section>
+
+    <p>Next: see how the tariff feeds into the value of a solar project on the <a href="../">solar assessment page</a>.</p>
+
+    <footer>
+      <p><strong>Sources.</strong> City of Cape Town, Budget 2026/27, Annexure 6, section 25: <a href="https://resource.capetown.gov.za/documentcentre/Documents/Financial%20documents/Budget-2026-27_Ann06-25-ElectricityGenerationandDistribution-ConsumptionandGeneration.pdf">Electricity Generation and Distribution: Consumption and Generation</a> (FCR Large User Medium Voltage Time of Use Tariff, p.&nbsp;25.2; SSEG feed-in tariffs). City of Cape Town, <a href="https://www.capetown.gov.za/Work%20and%20business/Commercial-utility-services/Commercial-electricity-services/the-cost-of-electricity">The cost of electricity</a> (commercial).</p>
+      <p>This page explains a published tariff for general information. It is not financial, legal or engineering advice, and the worked example does not describe any real customer.</p>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    // Published 2026/27 energy rates, R/kWh excl VAT (regulated + unregulated).
+    const RATES = {
+      low:  { peak: 3.5208, standard: 2.2670, offpeak: 1.8070 },
+      high: { peak: 7.5574, standard: 2.3822, offpeak: 1.8070 }
+    };
+    const DEMAND = 82.38, NETWORK = 19.15, SERVICE = 2610.22;
+    const NAMES = { peak: "Peak", standard: "Standard", offpeak: "Off-peak" };
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+    // Period for a given day (0 = Mon) and the clock hour starting at h.
+    function period(d, h) {
+      if (d <= 4) {
+        if ((h >= 7 && h < 9) || (h >= 18 && h < 21)) return "peak";
+        if (h === 6 || (h >= 9 && h < 18) || h === 21) return "standard";
+        return "offpeak";
+      }
+      if (d === 5) return ((h >= 7 && h < 12) || (h >= 18 && h < 20)) ? "standard" : "offpeak";
+      return (h >= 18 && h < 20) ? "standard" : "offpeak";
+    }
+
+    const pad = n => String(n).padStart(2, "0");
+    const rand = (x, dp = 2) => "R " + x.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+    let season = "low";
+
+    // Build the grid once.
+    const grid = document.getElementById("schedule");
+    const readout = document.getElementById("readout");
+    grid.appendChild(Object.assign(document.createElement("div"), { className: "hdr", role: "columnheader" }));
+    for (let h = 0; h < 24; h++) grid.appendChild(Object.assign(document.createElement("div"), { className: "hdr", textContent: pad(h), role: "columnheader" }));
+    const hours = { peak: 0, standard: 0, offpeak: 0 };
+    DAYS.forEach((day, d) => {
+      grid.appendChild(Object.assign(document.createElement("div"), { className: "day", textContent: day, role: "rowheader" }));
+      for (let h = 0; h < 24; h++) {
+        const p = period(d, h);
+        hours[p]++;
+        const c = document.createElement("div");
+        c.className = "cell " + p;
+        c.textContent = p === "peak" ? "P" : p === "standard" ? "S" : "O";
+        c.tabIndex = 0;
+        c.setAttribute("role", "gridcell");
+        c.dataset.d = d; c.dataset.h = h; c.dataset.p = p;
+        grid.appendChild(c);
+      }
+    });
+
+    function describe(c) {
+      const d = +c.dataset.d, h = +c.dataset.h, p = c.dataset.p;
+      return LONG[d] + " " + pad(h) + ":00–" + pad((h + 1) % 24) + ":00: " + NAMES[p] + ", " +
+        rand(RATES[season][p], 4) + "/kWh (" + (season === "low" ? "low" : "high") + " season, excl VAT)";
+    }
+    function labelCells() {
+      grid.querySelectorAll(".cell").forEach(c => { const t = describe(c); c.title = t; c.setAttribute("aria-label", t); });
+    }
+    ["mouseover", "focusin", "click"].forEach(ev => grid.addEventListener(ev, e => {
+      if (e.target.classList.contains("cell")) readout.textContent = describe(e.target);
+    }));
+
+    function renderTable() {
+      document.getElementById("rate-head").textContent = (season === "low" ? "Low" : "High") + "-season rate";
+      for (const p of ["peak", "standard", "offpeak"]) {
+        document.getElementById("h-" + p).textContent = hours[p];
+        document.getElementById("r-" + p).textContent = rand(RATES[season][p], 4) + "/kWh";
+      }
+    }
+
+    document.querySelectorAll("[data-season]").forEach(b => b.addEventListener("click", () => {
+      season = b.dataset.season;
+      document.querySelectorAll("[data-season]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      labelCells(); renderTable();
+    }));
+
+    // Worked example (invented inputs).
+    const EX = { kwh: 200000, mix: { peak: 0.20, standard: 0.55, offpeak: 0.25 }, demand: 500, nmd: 650 };
+    function renderExample(s) {
+      const r = RATES[s], rows = [];
+      let total = 0, energy = 0;
+      for (const p of ["peak", "standard", "offpeak"]) {
+        const q = EX.kwh * EX.mix[p], amt = q * r[p];
+        energy += amt;
+        rows.push([NAMES[p] + " energy", q.toLocaleString("en-US") + " kWh", rand(r[p], 4) + "/kWh", amt]);
+      }
+      rows.push(["Demand charge", EX.demand + " kVA", rand(DEMAND) + "/kVA", EX.demand * DEMAND]);
+      rows.push(["Network capacity charge", EX.nmd + " kVA", rand(NETWORK) + "/kVA", EX.nmd * NETWORK]);
+      rows.push(["Service charge", "1 month", "", SERVICE]);
+      const body = document.getElementById("ex-body");
+      body.innerHTML = "";
+      rows.forEach(([a, b, c, amt]) => {
+        total += amt;
+        const tr = document.createElement("tr");
+        [a, b, c, rand(amt)].forEach(t => tr.appendChild(Object.assign(document.createElement("td"), { textContent: t })));
+        body.appendChild(tr);
+      });
+      document.getElementById("ex-total").textContent = rand(total);
+      const share = Math.round(energy / total * 100);
+      document.getElementById("ex-note").textContent =
+        "Energy is " + share + "% of this bill. The average cost works out to " + rand(total / EX.kwh) +
+        " per kWh, all charges included. Switch seasons to see how much the winter Peak price adds.";
+    }
+    document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-ex]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      renderExample(b.dataset.ex);
+    }));
+
+    labelCells(); renderTable(); renderExample("low");
+  })();
+  </script>
+</body>
+</html>
